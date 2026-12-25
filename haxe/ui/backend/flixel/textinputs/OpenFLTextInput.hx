@@ -263,38 +263,9 @@ class OpenFLTextInput extends TextBase {
             return;
         }
 
-        tf.visible = true;
-        
-        var x1 = tf.x;
-        var y1 = tf.y;
-        var x2 = tf.x + tf.textWidth;
-        var y2 = tf.y + tf.textHeight;
-        
-        var rc = new Rectangle(tf.x, tf.y, tf.textWidth, tf.textHeight); 
-        
-        var components:Array<Component> = [];
-        var overlaps:Bool = false;
-        var after = false;
-        for (r in Screen.instance.rootComponents) {
-            if (parentComponent.rootComponent == r) {
-                after = true;
-                continue;
-            }
-            
-            var rootRect = new Rectangle(r.screenLeft, r.screenTop, r.width, r.height);
-            if (after == true && rootRect.intersects(rc)) {
-                overlaps = true;
-                break;
-            }
-        }
-
-        /*
-        if (overlaps == true && tf.visible == true) {
-            tf.visible = false;
-        } else if (overlaps == false && tf.visible == false) {
+        if (!tf.visible) {
             tf.visible = true;
         }
-        */
     }
     
     public function destroy(component:Component) {

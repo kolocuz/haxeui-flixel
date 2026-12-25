@@ -652,34 +652,32 @@ class ComponentImpl extends ComponentBase {
             _surface.y = ypos;
         }
         
-        if (_textDisplay != null) {
+        if (_textDisplay != null || _textInput != null) {
             var offsetX = 2 / Toolkit.scaleX;
             var offsetY = 2 / Toolkit.scaleY;
-            _textDisplay.tf.x = xpos + _textDisplay.left - offsetX;
-            _textDisplay.tf.y = ypos + _textDisplay.top - offsetY;
-        }
-        
-        if (_textInput != null) {
-            var offsetX = 2 / Toolkit.scaleX;
-            var offsetY = 2 / Toolkit.scaleY;
-            _textInput.x = (xpos + _textInput.left - offsetX);
-            _textInput.y = (ypos + _textInput.top - offsetY);
-            _textInput.scaleX = FlxG.scaleMode.scale.x;
-            _textInput.scaleY = FlxG.scaleMode.scale.y;
-            _textInput.update();
+            if (_textDisplay != null) {
+                _textDisplay.tf.x = xpos + _textDisplay.left - offsetX;
+                _textDisplay.tf.y = ypos + _textDisplay.top - offsetY;
+            }
+            
+            if (_textInput != null) {
+                _textInput.x = (xpos + _textInput.left - offsetX);
+                _textInput.y = (ypos + _textInput.top - offsetY);
+                _textInput.scaleX = FlxG.scaleMode.scale.x;
+                _textInput.scaleY = FlxG.scaleMode.scale.y;
+                _textInput.update();
+            }
         }
         
         if (_imageDisplay != null) {
-            var offsetX = 0;
-            var offsetY = 0;
-            _imageDisplay.x = xpos + _imageDisplay.left - offsetX;
-            _imageDisplay.y = ypos + _imageDisplay.top - offsetY;
+            _imageDisplay.x = xpos + _imageDisplay.left;
+            _imageDisplay.y = ypos + _imageDisplay.top;
         }
         
         if (_unsolicitedMembers != null) {
             for (m in _unsolicitedMembers) {
-                m.sprite.x = m.originalX + this.cachedScreenX;
-                m.sprite.y = m.originalY + this.cachedScreenY;
+                m.sprite.x = m.originalX + xpos;
+                m.sprite.y = m.originalY + ypos;
             }
         }
     }
@@ -700,8 +698,10 @@ class ComponentImpl extends ComponentBase {
         return !(m is Component);
     }
     
+    private var _componentsAtPoint:Array<Component> = [];
+
     private function hasComponentOver(ref:Component, x:Float, y:Float):Bool {
-        var array:Array<Component> = getComponentsAtPoint(x, y);
+        var array:Array<Component> = getComponentsAtPoint(x, y, false, _componentsAtPoint);
         if (array.length == 0) {
             return false;
         }
@@ -709,8 +709,11 @@ class ComponentImpl extends ComponentBase {
         return !hasChildRecursive(cast ref, cast array[array.length - 1]);
     }
 
-    private function getComponentsAtPoint(x:Float, y:Float, reverse:Bool = false):Array<Component> {
-        var array:Array<Component> = new Array<Component>();
+    private function getComponentsAtPoint(x:Float, y:Float, reverse:Bool = false, ?out:Array<Component>):Array<Component> {
+        var array:Array<Component> = out != null ? out : new Array<Component>();
+        if (out != null) {
+            array.resize(0);
+        }
         for (r in Screen.instance.rootComponents) {
             findChildrenAtPoint(r, x, y, array);
         }
