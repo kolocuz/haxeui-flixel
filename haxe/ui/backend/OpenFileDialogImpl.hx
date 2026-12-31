@@ -7,6 +7,8 @@ using StringTools;
 import haxe.io.Bytes;
 import haxe.ui.containers.dialogs.Dialog.DialogButton;
 import openfl.events.Event;
+import openfl.events.IOErrorEvent;
+import openfl.events.SecurityErrorEvent;
 import openfl.net.FileFilter;
 import openfl.net.FileReference;
 import openfl.net.FileReferenceList;
@@ -108,15 +110,23 @@ class OpenFileDialogImpl extends OpenFileDialogBase {
         } else {
             for (fileRef in _refToInfo.keys()) {
                 fileRef.addEventListener(Event.COMPLETE, onFileComplete, false, 0, true);
+                fileRef.addEventListener(IOErrorEvent.IO_ERROR, onFileError, false, 0, true);
+                fileRef.addEventListener(SecurityErrorEvent.SECURITY_ERROR, onFileError, false, 0, true);
                 fileRef.load();
             }
         }
         
     }
-    
+
+    private function removeFileListeners(fileRef:FileReference) {
+        fileRef.removeEventListener(Event.COMPLETE, onFileComplete);
+        fileRef.removeEventListener(IOErrorEvent.IO_ERROR, onFileError);
+        fileRef.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, onFileError);
+    }
+
     private function onFileComplete(e:Event) {
         var fileRef = cast(e.target, FileReference);
-        fileRef.removeEventListener(Event.COMPLETE, onFileComplete);
+        removeFileListeners(fileRef);
         var info = _refToInfo.get(fileRef);
         if (options.readAsBinary == true) {
             info.isBinary = true;
@@ -136,6 +146,18 @@ class OpenFileDialogImpl extends OpenFileDialogBase {
         }
     }
 
+    private function onFileError(e:Event) {
+        if (_refToInfo != null) {
+            var fileRefs = [for (fileRef in _refToInfo.keys()) fileRef];
+            for (fileRef in fileRefs) {
+                removeFileListeners(fileRef);
+            }
+            _refToInfo = null;
+        }
+        _infos = null;
+        dialogCancelled();
+    }
+
     private function isMapEmpty() {
         if (_refToInfo == null) {
             return true;
@@ -150,7 +172,14 @@ class OpenFileDialogImpl extends OpenFileDialogBase {
     }
     
     private function onCancel(e:Event) {
+        if (_refToInfo != null) {
+            for (fileRef in _refToInfo.keys()) {
+                removeFileListeners(fileRef);
+            }
+        }
         destroyFileRef();
+        _infos = null;
+        _refToInfo = null;
         dialogCancelled();
     }
     

@@ -230,7 +230,7 @@ class ComponentGraphicsImpl extends ComponentGraphicsBase {
                 if (height == null) height = imageInfo.height;
                 
                 var mat:Matrix = new Matrix();
-                mat.scale(width / imageInfo.width, height / imageInfo.width);
+                mat.scale(width / imageInfo.width, height / imageInfo.height);
                 mat.translate(x, y);
                 
                 flashGfxSprite.graphics.beginBitmapFill(imageInfo.data.parent.bitmap, mat);

@@ -165,6 +165,9 @@ class UIRTTITools {
         if (c != null) {
             var eventString = Reflect.field(c, eventName);
             var fn = Reflect.field(target, fieldName);
+            if (fn == null) {
+                throw "could not resolve bind callback '" + fieldName + "'";
+            }
             // this may be ill-concieved, but if we are talking about a component delegate (ie, a fragment)
             // it means we are going to attach a component to an "empty" class which means this code has
             // already run once, meaning there are two event listeners, this way we remove them first
@@ -186,9 +189,9 @@ class UIRTTITools {
             return event;
         }
 
-        var event = Type.resolveClass(eventClass);
-        if (event != null) {
-            return event;
+        var eventClassType = Type.resolveClass(eventClass);
+        if (eventClassType != null) {
+            return eventClassType;
         }
 
         // this is pretty brute force method, were going to see if we can find any functions
@@ -204,9 +207,9 @@ class UIRTTITools {
                             switch (arg.t) {
                                 case CClass(name, params):
                                     if (name.endsWith(eventClass)) {
-                                        var event = Type.resolveClass(name);
-                                        if (event != null) {
-                                            return event;
+                                        var resolvedEvent = Type.resolveClass(name);
+                                        if (resolvedEvent != null) {
+                                            return resolvedEvent;
                                         }
                                     }
                                 case _:    

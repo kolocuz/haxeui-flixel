@@ -14,7 +14,11 @@ class TimerImpl {
             var timer:TimerImpl = __timers[i];
             if (timer._start <= currentTime && !timer._stopped) {
                 timer._start = currentTime + (timer._delay / 1000);
-                timer._callback();
+                try {
+                    timer._callback();
+                } catch (e:Dynamic) {
+                    trace(e);
+                }
             }
         }
 

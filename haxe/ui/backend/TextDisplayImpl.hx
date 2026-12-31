@@ -152,8 +152,12 @@ class TextDisplayImpl extends TextBase {
                             }
                             
                         } else {
-                            var startTagDetails = tagStack.pop();
-                            out += "<" + startTagDetails + ">";
+                            if (tagStack.length > 0) {
+                                var startTagDetails = tagStack.pop();
+                                out += "<" + startTagDetails + ">";
+                            } else {
+                                trace("Unmatched closing tag");
+                            }
                         }
                         inTag = false;
                     }

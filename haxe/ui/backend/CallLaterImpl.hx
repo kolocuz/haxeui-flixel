@@ -27,7 +27,19 @@ class CallLaterImpl {
             current = list1;
         }
         while (ref.length > 0) {
-            ref.pop()();
+            var fn = ref.pop();
+            if (fn != null) {
+                try {
+                    fn();
+                } catch (e:Dynamic) {
+                    trace(e);
+                }
+            }
+        }
+
+        if (list1.length == 0 && list2.length == 0 && added) {
+            added = false;
+            FlxG.signals.preUpdate.remove(onUpdate);
         }
     }
 }

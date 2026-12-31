@@ -11,6 +11,7 @@ import openfl.Assets;
 import openfl.display.Bitmap;
 import openfl.display.Loader;
 import openfl.events.Event;
+import openfl.events.SecurityErrorEvent;
 import openfl.utils.AssetType;
 import openfl.utils.ByteArray;
 
@@ -64,6 +65,10 @@ class AssetsImpl extends AssetsBase {
             }
         });
         loader.contentLoaderInfo.addEventListener("ioError", function(e) {
+            trace(e);
+            callback(null);
+        });
+        loader.contentLoaderInfo.addEventListener(SecurityErrorEvent.SECURITY_ERROR, function(e) {
             trace(e);
             callback(null);
         });

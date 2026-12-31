@@ -161,7 +161,15 @@ class OpenFLStyleHelper {
 
         if (borderRadius == 0) {
             if (style.borderRadiusTopLeft != null || style.borderRadiusTopRight != null || style.borderRadiusBottomLeft != null || style.borderRadiusBottomRight != null) {
-                graphics.drawRoundRectComplex(rc.left, rc.top, rc.width, rc.height, style.borderRadiusTopLeft, style.borderRadiusTopRight, style.borderRadiusBottomLeft, style.borderRadiusBottomRight);
+                var topLeft:Float = 0;
+                if (style.borderRadiusTopLeft != null) topLeft = style.borderRadiusTopLeft * Toolkit.scale;
+                var topRight:Float = 0;
+                if (style.borderRadiusTopRight != null) topRight = style.borderRadiusTopRight * Toolkit.scale;
+                var bottomLeft:Float = 0;
+                if (style.borderRadiusBottomLeft != null) bottomLeft = style.borderRadiusBottomLeft * Toolkit.scale;
+                var bottomRight:Float = 0;
+                if (style.borderRadiusBottomRight != null) bottomRight = style.borderRadiusBottomRight * Toolkit.scale;
+                graphics.drawRoundRectComplex(rc.left, rc.top, rc.width, rc.height, topLeft, topRight, bottomLeft, bottomRight);
             } else if (hasFullStyledBorder) {
                 graphics.drawRect(rc.left, rc.top, rc.width, rc.height);
             } else {

@@ -188,10 +188,10 @@ class FlxStyleHelper {
         }
         
         if (style.backgroundImage != null) {
-            painted = true;
             Toolkit.assets.getImage(style.backgroundImage, function(info:ImageInfo) {
                 if (info != null && info.data != null) {
                     paintBackroundImage(sprite, info.data, style);
+                    painted = true;
                 }
             });
         }
@@ -336,6 +336,7 @@ class FlxStyleHelper {
             mat.translate(tl.width * (1 / scaleH - 1) - rect.x, sprite.frameHeight - rect.height - rect.y);
             mat.scale(scaleH, 1);
             pixels.draw(bmd, mat, null, null, dstOpenFL); // B
+            sprite.dirty = true;
         }
     }
     

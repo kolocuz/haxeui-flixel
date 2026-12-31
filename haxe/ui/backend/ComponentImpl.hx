@@ -447,51 +447,54 @@ class ComponentImpl extends ComponentBase {
     // Events
     //***********************************************************************************************************
     private override function mapEvent(type:String, listener:UIEvent->Void) {
+        if (_eventMap == null) {
+            return;
+        }
         switch (type) {
             case MouseEvent.MOUSE_DOWN:
                 if (_eventMap.exists(MouseEvent.MOUSE_DOWN) == false) {
+                    _eventMap.set(MouseEvent.MOUSE_DOWN, listener);
                     if (hasTextInput()) {
-                        _eventMap.set(MouseEvent.MOUSE_DOWN, listener);
                         getTextInput().onMouseDown = __onTextInputMouseEvent;
                     }
                 }
 
             case MouseEvent.MOUSE_UP:
                 if (_eventMap.exists(MouseEvent.MOUSE_UP) == false) {
+                    _eventMap.set(MouseEvent.MOUSE_UP, listener);
                     if (hasTextInput()) {
-                        _eventMap.set(MouseEvent.MOUSE_UP, listener);
                         getTextInput().onMouseUp = __onTextInputMouseEvent;
                     }
                 }
                 
             case MouseEvent.CLICK:
                 if (_eventMap.exists(MouseEvent.CLICK) == false) {
+                    _eventMap.set(MouseEvent.CLICK, listener);
                     if (hasTextInput()) {
-                        _eventMap.set(MouseEvent.CLICK, listener);
                         getTextInput().onClick = __onTextInputMouseEvent;
                     }
                 }
 
             case KeyboardEvent.KEY_DOWN:
                 if (_eventMap.exists(KeyboardEvent.KEY_DOWN) == false) {
+                    _eventMap.set(KeyboardEvent.KEY_DOWN, listener);
                     if (hasTextInput()) {
-                        _eventMap.set(KeyboardEvent.KEY_DOWN, listener);
                         getTextInput().onKeyDown = __onTextInputKeyboardEvent;
                     }
                 }
 
             case KeyboardEvent.KEY_UP:
                 if (_eventMap.exists(KeyboardEvent.KEY_UP) == false) {
+                    _eventMap.set(KeyboardEvent.KEY_UP, listener);
                     if (hasTextInput()) {
-                        _eventMap.set(KeyboardEvent.KEY_UP, listener);
                         getTextInput().onKeyUp = __onTextInputKeyboardEvent;
                     }
                 }
                 
             case UIEvent.CHANGE:
                 if (_eventMap.exists(UIEvent.CHANGE) == false) {
+                    _eventMap.set(UIEvent.CHANGE, listener);
                     if (hasTextInput() == true) {
-                        _eventMap.set(UIEvent.CHANGE, listener);
                         getTextInput().onChange = __onTextInputChange;
                     }
                 }
@@ -630,6 +633,15 @@ class ComponentImpl extends ComponentBase {
             _textInput.attach();
             _textInput.visible = false;
             _textInput.addToComponent(cast this);
+            if (_eventMap != null) {
+                var textInput = getTextInput();
+                if (_eventMap.exists(MouseEvent.MOUSE_DOWN)) textInput.onMouseDown = __onTextInputMouseEvent;
+                if (_eventMap.exists(MouseEvent.MOUSE_UP)) textInput.onMouseUp = __onTextInputMouseEvent;
+                if (_eventMap.exists(MouseEvent.CLICK)) textInput.onClick = __onTextInputMouseEvent;
+                if (_eventMap.exists(KeyboardEvent.KEY_DOWN)) textInput.onKeyDown = __onTextInputKeyboardEvent;
+                if (_eventMap.exists(KeyboardEvent.KEY_UP)) textInput.onKeyUp = __onTextInputKeyboardEvent;
+                if (_eventMap.exists(UIEvent.CHANGE)) textInput.onChange = __onTextInputChange;
+            }
             /*
             Toolkit.callLater(function() { // lets show it a frame later so its had a chance to reposition
                 if (_textInput != null) {
@@ -804,10 +816,10 @@ class ComponentImpl extends ComponentBase {
     }
 
     private function getFlixelClipRect(?rect:FlxRect):FlxRect {
-        var value = componentClipRect;
-        if (value == null) {
+        if (componentClipRect == null) {
             return null;
         }
+        var value = componentClipRect.copy();
 
         value.top = Std.int(value.top);
         value.left = Std.int(value.left);
@@ -894,6 +906,16 @@ class ComponentImpl extends ComponentBase {
             _unsolicitedMembers = null;
         }
         
+        if (_eventMap != null) {
+            _eventMap.clear();
+            _eventMap = null;
+        }
+
+        if (_componentsAtPoint != null) {
+            _componentsAtPoint.resize(0);
+            _componentsAtPoint = null;
+        }
+
         _state = null;
         _destroy = false;
         _destroyed = true;

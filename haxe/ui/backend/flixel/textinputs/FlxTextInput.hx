@@ -71,7 +71,7 @@ class FlxTextInput extends TextBase {
         return tf.scale.x;
     }
     private function set_scaleX(value:Float):Float {
-        // do nothing
+        tf.scale.x = value;
         return value;
     }
 
@@ -80,7 +80,7 @@ class FlxTextInput extends TextBase {
         return tf.scale.y;
     }
     private function set_scaleY(value:Float):Float {
-        // do nothing
+        tf.scale.y = value;
         return value;
     }
 
@@ -126,6 +126,7 @@ class FlxTextInput extends TextBase {
             tf.text = tmpText;
         }
 
+        _textWidth = tf.textField.textWidth;
         _textWidth = Math.round(_textWidth) / Toolkit.scaleX;
         _textHeight = Math.round(_textHeight) / Toolkit.scaleY;
 
@@ -223,16 +224,15 @@ class FlxTextInput extends TextBase {
     public var onMouseDown(null, set):TextInputEvent->Void;
     private function set_onMouseDown(value:TextInputEvent->Void):TextInputEvent->Void {
         if (_onMouseDown != null) {
-            //tf.removeEventListener(openfl.events.MouseEvent.MOUSE_DOWN, __onTextInputMouseDownEvent);
+            tf.textField.removeEventListener(openfl.events.MouseEvent.MOUSE_DOWN, __onTextInputMouseDownEvent);
         }
         _onMouseDown = value;
         if (_onMouseDown != null) {
-            //tf.addEventListener(openfl.events.MouseEvent.MOUSE_DOWN, __onTextInputMouseDownEvent);
+            tf.textField.addEventListener(openfl.events.MouseEvent.MOUSE_DOWN, __onTextInputMouseDownEvent);
         }
         return value;
     }
 
-    /*
     private function __onTextInputMouseDownEvent(event:openfl.events.MouseEvent) {
         if (_onMouseDown != null) {
             _onMouseDown({
@@ -242,22 +242,20 @@ class FlxTextInput extends TextBase {
             });
         }
     }
-    */
 
     private var _onMouseUp:TextInputEvent->Void = null;
     public var onMouseUp(null, set):TextInputEvent->Void;
     private function set_onMouseUp(value:TextInputEvent->Void):TextInputEvent->Void {
         if (_onMouseUp != null) {
-            //tf.removeEventListener(openfl.events.MouseEvent.MOUSE_UP, __onTextInputMouseUpEvent);
+            tf.textField.removeEventListener(openfl.events.MouseEvent.MOUSE_UP, __onTextInputMouseUpEvent);
         }
         _onMouseUp = value;
         if (_onMouseUp != null) {
-            //tf.addEventListener(openfl.events.MouseEvent.MOUSE_UP, __onTextInputMouseUpEvent);
+            tf.textField.addEventListener(openfl.events.MouseEvent.MOUSE_UP, __onTextInputMouseUpEvent);
         }
         return value;
     }
 
-    /*
     private function __onTextInputMouseUpEvent(event:openfl.events.MouseEvent) {
         if (_onMouseUp != null) {
             _onMouseUp({
@@ -267,7 +265,6 @@ class FlxTextInput extends TextBase {
             });
         }
     }
-    */
 
     public function equals(sprite:FlxSprite):Bool {
         return sprite == tf;
@@ -277,16 +274,15 @@ class FlxTextInput extends TextBase {
     public var onClick(null, set):TextInputEvent->Void;
     private function set_onClick(value:TextInputEvent->Void):TextInputEvent->Void {
         if (_onClick != null) {
-            //tf.removeEventListener(openfl.events.MouseEvent.CLICK, __onTextInputClickEvent);
+            tf.textField.removeEventListener(openfl.events.MouseEvent.CLICK, __onTextInputClickEvent);
         }
         _onClick = value;
         if (_onClick != null) {
-            //tf.addEventListener(openfl.events.MouseEvent.CLICK, __onTextInputClickEvent);
+            tf.textField.addEventListener(openfl.events.MouseEvent.CLICK, __onTextInputClickEvent);
         }
         return value;
     }
 
-    /*
     private function __onTextInputClickEvent(event:openfl.events.MouseEvent) {
         if (_onClick != null) {
             _onClick({
@@ -296,7 +292,6 @@ class FlxTextInput extends TextBase {
             });
         }
     }
-    */
 
     private var _onChange:TextInputEvent->Void = null;
     public var onChange(null, set):TextInputEvent->Void;
@@ -325,41 +320,37 @@ class FlxTextInput extends TextBase {
     public var onKeyDown(null, set):KeyboardEvent->Void;
     private function set_onKeyDown(value:KeyboardEvent->Void):KeyboardEvent->Void {
         if (_onKeyDown != null) {
-            //tf.textField.removeEventListener(KeyboardEvent.KEY_DOWN, __onTextInputKeyDown);
+            tf.textField.removeEventListener(KeyboardEvent.KEY_DOWN, __onTextInputKeyDown);
         }
         _onKeyDown = value;
         if (_onKeyDown != null) {
-            //tf.textField.addEventListener(KeyboardEvent.KEY_DOWN, __onTextInputKeyDown);
+            tf.textField.addEventListener(KeyboardEvent.KEY_DOWN, __onTextInputKeyDown);
         }
         return value;
     }
 
-    /*
     private function __onTextInputKeyDown(e:KeyboardEvent) {
         if (_onKeyDown != null)
             _onKeyDown(e);
     }
-    */
 
     private var _onKeyUp:KeyboardEvent->Void = null;
     public var onKeyUp(null, set):KeyboardEvent->Void;
     private function set_onKeyUp(value:KeyboardEvent->Void):KeyboardEvent->Void {
         if (_onKeyUp != null) {
-            //tf.textField.removeEventListener(KeyboardEvent.KEY_UP, __onTextInputKeyUp);
+            tf.textField.removeEventListener(KeyboardEvent.KEY_UP, __onTextInputKeyUp);
         }
         _onKeyUp = value;
         if (_onKeyUp != null) {
-            //tf.textField.addEventListener(KeyboardEvent.KEY_UP, __onTextInputKeyUp);
+            tf.textField.addEventListener(KeyboardEvent.KEY_UP, __onTextInputKeyUp);
         }
         return value;
     }
 
-    /*
     private function __onTextInputKeyUp(e:KeyboardEvent) {
         if (_onKeyUp != null)
             _onKeyUp(e);
     }
-    */
 
     private function onInternalChange(text:String, action:FlxInputTextChange) {
         _text = tf.text;

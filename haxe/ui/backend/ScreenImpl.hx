@@ -275,21 +275,23 @@ class ScreenImpl extends ScreenBase {
     }
 
     private override function handleSetComponentIndex(child:Component, index:Int) {
-        var offset = 0;
-        StateHelper.currentState.forEach((item) -> {
-            offset++;
-        });        
-        /* see: https://github.com/haxeui/haxeui-flixel/issues/61
-        for (i in 0...StateHelper.currentState.length) {
-            if ((StateHelper.currentState.members[i] is Component)) {
-                offset = i;
+        StateHelper.currentState.remove(child, true);
+
+        var members = StateHelper.currentState.members;
+        var insertIndex = members.length;
+        var componentIndex = 0;
+        for (i in 0...members.length) {
+            var member = members[i];
+            if (member == null || !(member is Component)) {
+                continue;
+            }
+            if (componentIndex == index) {
+                insertIndex = i;
                 break;
             }
+            componentIndex++;
         }
-        */    
-
-        StateHelper.currentState.remove(child, true);
-        StateHelper.currentState.insert(index + offset, child);
+        StateHelper.currentState.insert(insertIndex, child);
     }
 
     private override function supportsEvent(type:String):Bool {
@@ -417,7 +419,7 @@ class ScreenImpl extends ScreenBase {
             if (c.style.cursor != null) {
                 desiredCursor = c.style.cursor;
                 desiredCursorOffsetX = c.style.cursorOffsetX;
-                desiredCursorOffsetX = c.style.cursorOffsetY;
+                desiredCursorOffsetY = c.style.cursorOffsetY;
                 break;
             }
         }

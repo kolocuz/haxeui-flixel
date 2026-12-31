@@ -42,13 +42,13 @@ class OpenFLTextInput extends TextBase {
     
     public override function focus() {
         if (tf.stage != null) {
-            //tf.stage.focus = tf;
+            tf.stage.focus = tf;
         }
     }
     
     public override function blur() {
         if (tf.stage != null) {
-            //tf.stage.focus = null;
+            tf.stage.focus = null;
         }
     }
     
@@ -248,6 +248,7 @@ class OpenFLTextInput extends TextBase {
 
     private var _parentHidden:Bool = false;
     public function update() {
+        _parentHidden = false;
         var ref = parentComponent;
         // TODO: perf?
         while (ref != null) {
@@ -291,12 +292,8 @@ class OpenFLTextInput extends TextBase {
     private override function measureText() {
         tf.width = _width * Toolkit.scaleX;
         
-        #if !flash
         _textWidth = tf.textWidth + PADDING_X;
-        //_textWidth = textField.textWidth + PADDING_X;
-        #else
-        //_textWidth = textField.textWidth - 2;
-        #end
+        //_textWidth = tf.textWidth - 2;
         _textHeight = tf.textHeight;
         if (_textHeight == 0) {
             var tmpText:String = tf.text;
@@ -354,18 +351,21 @@ class OpenFLTextInput extends TextBase {
                 format.color = _textStyle.color;
             }
             
-            if (format.bold != _textStyle.fontBold) {
-                //format.bold = _textStyle.fontBold;
+            var fontBold:Bool = (_textStyle.fontBold == true);
+            if (format.bold != fontBold) {
+                format.bold = fontBold;
                 measureTextRequired = true;
             }
             
-            if (format.italic != _textStyle.fontItalic) {
-                //format.italic = _textStyle.fontItalic;
+            var fontItalic:Bool = (_textStyle.fontItalic == true);
+            if (format.italic != fontItalic) {
+                format.italic = fontItalic;
                 measureTextRequired = true;
             }
             
-            if (format.underline != _textStyle.fontUnderline) {
-                //format.underline = _textStyle.fontUnderline;
+            var fontUnderline:Bool = (_textStyle.fontUnderline == true);
+            if (format.underline != fontUnderline) {
+                format.underline = fontUnderline;
                 measureTextRequired = true;
             }
         }

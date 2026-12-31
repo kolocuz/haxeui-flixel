@@ -70,6 +70,9 @@ class SparrowPlayer extends Box implements IDataComponent {
     }
     private override function set_dataSource(value:DataSource<Dynamic>):DataSource<Dynamic> {
         _dataSource = value;
+        if (_dataSource == null) {
+            return null;
+        }
         for (i in 0..._dataSource.size) {
             var item:Dynamic = _dataSource.get(i);
             if (item.frameRate == null) {
@@ -167,7 +170,11 @@ class SparrowPlayer extends Box implements IDataComponent {
             return;
         }
 
-        var frames:FlxFramesCollection = FlxAtlasFrames.fromSparrow(png, Assets.getText(xml));
+        var xmlText = Assets.getText(xml);
+        if (xmlText == null) {
+            return;
+        }
+        var frames:FlxFramesCollection = FlxAtlasFrames.fromSparrow(png, xmlText);
         sprite.frames = frames;
         #if (flixel >= "5.9.0")
         if (!sprite.animation.onFrameChange.has(onFrame)) {
